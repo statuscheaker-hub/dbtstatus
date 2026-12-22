@@ -4,8 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Application Status Portal</title>
+<title>Application Status Simulator</title>
 
 <style>
 * {
@@ -23,8 +22,8 @@ body {
 .notice {
   background: #fff3cd;
   color: #795900;
-  text-align: center;
   padding: 10px;
+  text-align: center;
   font-size: 12px;
   font-weight: bold;
 }
@@ -41,13 +40,13 @@ header {
 }
 
 header h2 {
-  color: #243b70;
   font-size: 22px;
+  color: #243b70;
 }
 
 header p {
-  color: #777;
   font-size: 13px;
+  color: #777;
   margin-top: 7px;
 }
 
@@ -86,6 +85,7 @@ input, select {
   outline: none;
   font-size: 15px;
   background: white;
+  color: #273343;
 }
 
 input:focus, select:focus {
@@ -145,6 +145,7 @@ input:focus, select:focus {
   border-radius: 20px;
   padding: 10px 14px;
   font-size: 17px;
+  cursor: pointer;
 }
 
 .buttons {
@@ -154,24 +155,42 @@ input:focus, select:focus {
   margin-top: 27px;
 }
 
-.search-btn, .reset-btn {
+.search-btn, .reset-btn, .print-btn {
   border: none;
   color: white;
-  padding: 13px 29px;
+  padding: 13px 27px;
   border-radius: 25px;
   font-size: 15px;
+  cursor: pointer;
 }
 
-.search-btn {
-  background: #30266f;
-}
-
-.reset-btn {
-  background: #e88716;
-}
+.search-btn { background: #30266f; }
+.reset-btn { background: #e88716; }
+.print-btn { background: #405b8d; }
 
 button:active {
   transform: scale(.97);
+}
+
+#loading {
+  display: none;
+  text-align: center;
+  padding: 25px;
+  color: #354b82;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 4px solid #e2e7f0;
+  border-top-color: #354b82;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  margin: auto auto 12px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 #result {
@@ -196,6 +215,11 @@ button:active {
   font-size: 13px;
 }
 
+.simulation-notice strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -213,6 +237,62 @@ td {
 td:first-child {
   width: 43%;
   font-weight: 600;
+}
+
+.timeline-title {
+  font-size: 19px;
+  margin: 27px 0 17px;
+}
+
+.timeline {
+  padding: 5px 0 5px 8px;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 13px;
+  min-height: 65px;
+  position: relative;
+}
+
+.timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 24px;
+  width: 2px;
+  height: 42px;
+  background: #cbd6e5;
+}
+
+.timeline-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dce5f3;
+  color: #354b82;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.timeline-dot.active {
+  background: #354b82;
+  color: white;
+}
+
+.timeline-text strong {
+  display: block;
+  font-size: 14px;
+  margin: 2px 0 5px;
+}
+
+.timeline-text small {
+  color: #777;
+  font-size: 12px;
 }
 
 .final-status {
@@ -236,6 +316,14 @@ td:first-child {
   color: #805050;
 }
 
+.result-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
 footer {
   text-align: center;
   padding: 25px;
@@ -244,13 +332,8 @@ footer {
 }
 
 @media(max-width: 500px) {
-  .card {
-    padding: 16px;
-  }
-
-  .container {
-    padding: 10px;
-  }
+  .card { padding: 16px; }
+  .container { padding: 10px; }
 
   td {
     padding: 11px 8px;
@@ -262,8 +345,26 @@ footer {
     letter-spacing: 6px;
   }
 
-  .result-title {
-    font-size: 22px;
+  .result-title { font-size: 22px; }
+}
+
+@media print {
+  body { background: white; }
+
+  .notice, header, #searchCard,
+  footer, .result-actions {
+    display: none !important;
+  }
+
+  .container {
+    margin: 0;
+    padding: 0;
+  }
+
+  #result {
+    display: block !important;
+    box-shadow: none;
+    border: none;
   }
 }
 </style>
@@ -272,7 +373,7 @@ footer {
 <body>
 
 <div class="notice">
-  OFFICIAL GOVERNMENT PORTAL CM KAMAL YOJANA
+  EDUCATIONAL SIMULATION — FICTIONAL INFORMATION ONLY
 </div>
 
 <header>
@@ -284,7 +385,7 @@ footer {
 
 <div class="container">
 
-  <div class="card">
+  <div class="card" id="searchCard">
 
     <h3>Application Status Search</h3>
 
@@ -292,12 +393,12 @@ footer {
 
     <select id="category">
       <option>Sample External System</option>
+      <option>Education Scheme</option>
     </select>
 
     <label>DBT Status:</label>
 
     <div class="radio-group">
-
       <label>
         <input type="radio" name="type"
         value="Beneficiary Validation">
@@ -309,78 +410,71 @@ footer {
         value="Payment" checked>
         Payment
       </label>
-
     </div>
 
     <label>Enter Application ID:</label>
-
-    <input id="appId"
-    placeholder="Enter Application ID"
-    autocomplete="off">
+    <input id="appId" placeholder="Enter Application ID">
 
     <div class="or">OR</div>
 
     <label>Enter Beneficiary Code:</label>
-
-    <input id="beneficiary"
-    placeholder="Enter Beneficiary Code"
-    autocomplete="off">
+    <input id="beneficiary" placeholder="Enter Beneficiary Code">
 
     <div class="captcha">
-
       <span id="captchaText"></span>
-
-      <button class="refresh"
-      type="button"
-      onclick="generateCaptcha()">
-        ↻
-      </button>
-
+      <button class="refresh" onclick="generateCaptcha()">↻</button>
     </div>
 
     <label>Word Verification:</label>
-
-    <input id="captchaInput"
-    placeholder="Enter the letters shown above"
-    autocomplete="off">
+    <input id="captchaInput" placeholder="Enter verification code">
 
     <div class="buttons">
-
-      <button class="search-btn"
-      onclick="searchStatus()">
+      <button class="search-btn" onclick="searchStatus()">
         Search
       </button>
 
-      <button class="reset-btn"
-      onclick="resetForm()">
+      <button class="reset-btn" onclick="resetForm()">
         Reset
       </button>
-
     </div>
 
   </div>
 
+  <div id="loading">
+    <div class="spinner"></div>
+    <p>Generating simulated result...</p>
+  </div>
+
   <div id="result" class="card">
 
-    <div class="result-title">
-      Beneficiary Details
-    </div>
+    <div class="result-title">Beneficiary Details</div>
 
     <div class="simulation-notice">
       <strong>SIMULATED INFORMATION</strong>
-      <p>This result is fictional represent an actual payment record.</p>
+      All records displayed below are fictional and do not represent an actual payment record.
     </div>
 
     <table>
       <tbody id="details"></tbody>
     </table>
 
+    <h3 class="timeline-title">Application Timeline</h3>
+
+    <div class="timeline" id="timeline"></div>
+
     <div class="final-status">
+      <strong id="finalStatus">REJECTED</strong>
+      <p>This is a fictional status generated for educational testing.</p>
+    </div>
 
-      <strong>REJECTED</strong>
+    <div class="result-actions">
+      <button class="print-btn" onclick="window.print()">
+        Print / Save PDF
+      </button>
 
-      <p>Simulated application status. an official decision.</p>
-
+      <button class="search-btn" onclick="newSearch()">
+        New Search
+      </button>
     </div>
 
   </div>
@@ -388,9 +482,9 @@ footer {
 </div>
 
 <footer>
-  payment Status
+  Educational Status Simulation
   <br><br>
-  real beneficiary or financial information is displayed.
+  No real beneficiary or financial information is displayed.
 </footer>
 
 <script>
@@ -404,28 +498,100 @@ function generateCaptcha() {
   captcha = "";
 
   for(let i = 0; i < 5; i++) {
-
     captcha += chars[
       Math.floor(Math.random() * chars.length)
     ];
-
   }
 
   document.getElementById("captchaText")
-  .textContent = captcha;
+    .textContent = captcha;
+}
 
+// Create fictional profile variations from the entered ID.
+
+function makeProfile(id) {
+
+  let hash = 0;
+
+  for(let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  }
+
+  const agencies = [
+    "SAMPLE-AGENCY-01",
+    "SAMPLE-AGENCY-02",
+    "SAMPLE-AGENCY-03",
+    "SAMPLE-AGENCY-04"
+  ];
+
+  const schemes = [
+    "EDU-SAMPLE-101",
+    "EDU-SAMPLE-102",
+    "EDU-SAMPLE-103",
+    "EDU-SAMPLE-104"
+  ];
+
+  const dates = [
+    "22/12/2026",
+    "18/12/2026",
+    "15/12/2026",
+    "10/12/2026"
+  ];
+
+  return {
+    agency: agencies[hash % agencies.length],
+    scheme: schemes[(hash >>> 3) % schemes.length],
+    date: dates[(hash >>> 5) % dates.length]
+  };
+}
+
+function addRow(label, value) {
+
+  const tr = document.createElement("tr");
+  const td1 = document.createElement("td");
+  const td2 = document.createElement("td");
+
+  td1.textContent = label;
+  td2.textContent = value;
+
+  tr.appendChild(td1);
+  tr.appendChild(td2);
+
+  document.getElementById("details").appendChild(tr);
+}
+
+function addTimeline(title, description, active) {
+
+  const item = document.createElement("div");
+  item.className = "timeline-item";
+
+  const dot = document.createElement("div");
+  dot.className = "timeline-dot" + (active ? " active" : "");
+  dot.textContent = active ? "✓" : "•";
+
+  const text = document.createElement("div");
+  text.className = "timeline-text";
+
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+
+  const small = document.createElement("small");
+  small.textContent = description;
+
+  text.appendChild(strong);
+  text.appendChild(small);
+
+  item.appendChild(dot);
+  item.appendChild(text);
+
+  document.getElementById("timeline").appendChild(item);
 }
 
 function searchStatus() {
 
-  const app = document.getElementById("appId")
-  .value.trim();
-
-  const beneficiary = document.getElementById("beneficiary")
-  .value.trim();
-
-  const entered = document.getElementById("captchaInput")
-  .value.trim();
+  const app = document.getElementById("appId").value.trim();
+  const beneficiary = document.getElementById("beneficiary").value.trim();
+  const entered = document.getElementById("captchaInput").value.trim();
 
   if(!app && !beneficiary) {
     alert("Please enter Application ID or Beneficiary Code.");
@@ -438,98 +604,98 @@ function searchStatus() {
   }
 
   if(entered !== captcha) {
-
     alert("Incorrect verification code.");
-
     generateCaptcha();
-
     document.getElementById("captchaInput").value = "";
-
     return;
   }
 
-  const type = document.querySelector(
-    'input[name="type"]:checked'
-  ).value;
+  const id = app || beneficiary;
 
-  const currentDate = new Date().toLocaleDateString("en-GB");
+  document.getElementById("result").style.display = "none";
+  document.getElementById("loading").style.display = "block";
 
-  const rows = [
+  setTimeout(function() {
 
-    ["Application ID", app || "Not Provided"],
+    const profile = makeProfile(id);
 
-    ["Beneficiary Code", beneficiary || "Not Provided"],
+    const type = document.querySelector(
+      'input[name="type"]:checked'
+    ).value;
 
-    ["Beneficiary Name", "XXXXXXXXXXXX"],
+    document.getElementById("details").replaceChildren();
+    document.getElementById("timeline").replaceChildren();
 
-    ["Agency Code", "UPL000000"],
+    const rows = [
+      ["Application ID", app || "Not Provided"],
+      ["Beneficiary Code", beneficiary || "Not Provided"],
+      ["Beneficiary Name", "XXXXXXXXXXXX"],
+      ["Agency Code", profile.agency],
+      ["Scheme Code", profile.scheme],
+      ["Aadhaar Number", "XXXXXXXXXXXX"],
+      ["Account Number", "XXXXXXXXXXXX"],
+      ["Bank Name", "XXXXXXXXXXXX"],
+      ["IFSC Code", "XXXXXXXXXXXX"],
+      ["Request Date", profile.date],
+      ["Request Type", type],
+      ["Validation Status", "SIMULATED"],
+      ["Bank Status", "NOT AVAILABLE"],
+      ["NPCI Status", "NOT AVAILABLE"],
+      ["Approval By Agency", "NOT AVAILABLE"],
+      ["Status of Beneficiary", "REJECTED (SIMULATED)"]
+    ];
 
-    ["Scheme Code", "UP373"],
+    rows.forEach(row => addRow(row[0], row[1]));
 
-    ["Aadhaar Number", "XXXXXXXXXXXX"],
+    addTimeline(
+      "Application Received",
+      "Fictional sample event",
+      true
+    );
 
-    ["Account Number", "XXXXXXXXXXXX"],
+    addTimeline(
+      "Processing",
+      "Fictional sample event",
+      true
+    );
 
-    ["Bank Name", "XXXXXXXXXXXX"],
+    addTimeline(
+      "Final Result",
+      "Simulated result generated",
+      true
+    );
 
-    ["IFSC Code", "XXXXXXXXXXXX"],
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("result").style.display = "block";
 
-    ["Request Date", currentDate],
+    document.getElementById("result").scrollIntoView({
+      behavior: "smooth"
+    });
 
-    ["Request Type", type],
-
-    ["Validation Status", "PAYMENT FILED"],
-
-    ["Bank Status", "NO DBT YOUR ACCOUNT"],
-
-    ["NPCI Status", "NOT AVAILABLE"],
-
-    ["Approval By Agency", "NOT AVAILABLE"],
-
-    ["Status of Beneficiary", "REJECTED"]
-
-  ];
-
-  const table = document.getElementById("details");
-
-  table.replaceChildren();
-
-  rows.forEach(function(row) {
-
-    const tr = document.createElement("tr");
-
-    const td1 = document.createElement("td");
-    const td2 = document.createElement("td");
-
-    td1.textContent = row[0];
-    td2.textContent = row[1];
-
-    tr.appendChild(td1);
-    tr.appendChild(td2);
-
-    table.appendChild(tr);
-
-  });
-
-  document.getElementById("result").style.display = "block";
-
-  document.getElementById("result").scrollIntoView({
-    behavior: "smooth"
-  });
+  }, 1200);
 
 }
 
 function resetForm() {
 
   document.getElementById("appId").value = "";
-
   document.getElementById("beneficiary").value = "";
-
   document.getElementById("captchaInput").value = "";
 
   document.getElementById("result").style.display = "none";
+  document.getElementById("loading").style.display = "none";
 
   generateCaptcha();
+
+}
+
+function newSearch() {
+
+  resetForm();
+
+  document.getElementById("searchCard").scrollIntoView({
+    behavior: "smooth"
+  });
 
 }
 
